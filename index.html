@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>فهد — مستشار العملاء | MARBS</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f7;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --accent: #1a1a1a;
+    --accent2: #2d5016;
+    --green: #3d7a1a;
+    --green-light: #e8f5e0;
+    --green-glow: rgba(61,122,26,0.12);
+    --warm: #f5f0ea;
+    --warm2: #ede6db;
+    --gray: #8a8580;
+    --mid: #b5afa8;
+    --dark: #3a3632;
+    --text: #2c2825;
+    --border: #e8e4df;
+    --border2: #d9d4cd;
+    --success: #2e7d32;
+    --warning: #e67e00;
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    --shadow2: 0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04);
+    --font: 'Tajawal', sans-serif;
+    --mono: 'Space Mono', monospace;
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #f0ede8;
+    font-family: var(--font);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    max-height: 860px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  @media (min-width: 500px) {
+    #app {
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      height: 92vh;
+      box-shadow: var(--shadow2), 0 0 0 1px var(--border);
+    }
+  }
+
+  /* Header */
+  .header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #3d7a1a, #2d5016);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: white;
+    font-weight: 800;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(61,122,26,0.25);
+  }
+  .avatar::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #4caf50;
+    border: 2.5px solid white;
+  }
+
+  .header-name { font-size: 16px; font-weight: 700; color: var(--accent); }
+  .header-role { font-size: 12px; color: var(--gray); font-weight: 400; }
+
+  .marbs-badge {
+    font-size: 10px;
+    color: var(--gray);
+    background: var(--warm);
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  /* Progress */
+  .progress-wrap { padding: 14px 20px 8px; flex-shrink: 0; }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 11.5px;
+  }
+  .progress-info .step-text { color: var(--gray); font-weight: 500; }
+  .progress-info .pct-text { color: var(--green); font-family: var(--mono); font-size: 10px; font-weight: 700; }
+  .progress-track { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Chat */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    scroll-behavior: smooth;
+  }
+  .chat-area::-webkit-scrollbar { width: 3px; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  .msg-row {
+    display: flex;
+    margin-bottom: 8px;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: msg-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .msg-row.fahad { justify-content: flex-start; gap: 10px; align-items: flex-end; }
+  .msg-row.client { justify-content: flex-end; }
+
+  @keyframes msg-in {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mini-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #3d7a1a, #2d5016);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: white;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+  }
+
+  .bubble {
+    max-width: 82%;
+    padding: 13px 17px;
+    font-size: 14.5px;
+    line-height: 1.8;
+    white-space: pre-line;
+  }
+  .bubble.fahad {
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 4px 20px 20px 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .bubble.client {
+    background: var(--accent);
+    color: white;
+    border-radius: 20px 4px 20px 20px;
+    font-weight: 500;
+  }
+
+  /* Typing */
+  .typing-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .typing-wrap .label {
+    font-size: 12px;
+    color: var(--gray);
+    font-style: italic;
+  }
+  .typing-dots { display: flex; gap: 4px; align-items: center; }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: tdot 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes tdot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+    30% { transform: translateY(-7px); opacity: 1; }
+  }
+
+  /* Input area */
+  .input-area {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+
+  .text-row { display: flex; gap: 10px; }
+  .text-row input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14.5px;
+    font-family: var(--font);
+    outline: none;
+    direction: rtl;
+    transition: border-color 0.25s;
+  }
+  .text-row input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
+  .text-row input::placeholder { color: var(--mid); font-size: 13px; }
+
+  .send-btn {
+    padding: 12px 20px;
+    border-radius: 16px;
+    border: none;
+    background: var(--border);
+    color: var(--mid);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: default;
+    font-family: var(--font);
+    transition: all 0.25s;
+  }
+  .send-btn.active {
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .send-btn.active:active { transform: scale(0.96); }
+
+  /* Chips */
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip {
+    padding: 10px 16px;
+    border-radius: 24px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-user-select: none;
+    user-select: none;
+    box-shadow: var(--shadow);
+  }
+  .chip:hover { border-color: var(--green); }
+  .chip.selected {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .confirm-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 16px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.2s;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+  .confirm-btn:active { transform: scale(0.97); }
+
+  /* Options */
+  .options-col { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    padding: 13px 18px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font);
+    cursor: pointer;
+    text-align: right;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .option-btn:hover { border-color: var(--green); background: var(--green-light); }
+
+  .timeline-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .timeline-btn {
+    padding: 13px 10px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: var(--font);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .timeline-btn:hover { border-color: var(--green); background: var(--green-light); }
+
+  /* Dashboard */
+  .dashboard {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    z-index: 20;
+    overflow-y: auto;
+    animation: slideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dashboard::-webkit-scrollbar { width: 3px; }
+  .dashboard::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeScale {
+    from { transform: scale(0.94); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .dash-header {
+    padding: 22px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .dash-eyebrow {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  .dash-title { font-size: 21px; font-weight: 800; color: var(--accent); }
+  .back-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--gray);
+    border-radius: 10px;
+    padding: 8px 15px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: var(--font);
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .back-btn:hover { border-color: var(--green); color: var(--green); }
+
+  .dash-section { padding: 8px 20px; }
+
+  .score-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    box-shadow: var(--shadow2);
+    animation: fadeScale 0.5s ease-out 0.15s both;
+  }
+
+  .score-circle { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+  .score-circle svg { transform: rotate(-90deg); }
+  .score-num {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: var(--accent);
+    font-family: var(--mono);
+  }
+  .score-meta .label { font-size: 12px; color: var(--gray); margin-bottom: 3px; }
+  .score-meta .priority { font-size: 19px; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
+  .score-meta .pkg { font-size: 12.5px; color: var(--green); font-weight: 600; }
+
+  .info-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .card-label { font-size: 13.5px; font-weight: 700; margin-bottom: 12px; }
+  .card-label.green { color: var(--green); }
+  .card-label.dark { color: var(--accent); }
+  .card-label.success { color: var(--success); }
+
+  .info-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0; font-size: 13.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--gray); }
+  .info-row .v { color: var(--text); font-weight: 600; text-align: left; max-width: 58%; }
+
+  .note-item {
+    font-size: 13.5px; color: var(--dark);
+    padding: 8px 0; line-height: 1.7;
+    border-bottom: 1px solid var(--border);
+  }
+  .note-item:last-child { border-bottom: none; }
+
+  .rec-card {
+    background: var(--green-light);
+    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid rgba(61,122,26,0.2);
+  }
+  .rec-text { font-size: 14.5px; color: var(--text); line-height: 1.8; font-weight: 500; }
+
+  .action-item { font-size: 13px; color: var(--dark); padding: 6px 0; line-height: 1.6; }
+
+  .watermark {
+    text-align: center;
+    padding: 20px 20px 32px;
+  }
+  .watermark-box {
+    font-size: 11.5px;
+    color: var(--gray);
+    padding: 16px;
+    background: var(--warm);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    line-height: 1.8;
+  }
+  .watermark-box .hl { color: var(--green); font-weight: 700; }
+
+  .an1 { animation: fadeScale 0.5s ease-out 0.25s both; }
+  .an2 { animation: fadeScale 0.5s ease-out 0.38s both; }
+  .an3 { animation: fadeScale 0.5s ease-out 0.48s both; }
+  .an4 { animation: fadeScale 0.5s ease-out 0.58s both; }
+  .an5 { animation: fadeScale 0.5s ease-out 0.7s both; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <div class="header-right">
+      <div class="avatar">ف</div>
+      <div>
+        <div class="header-name">فهد</div>
+        <div class="header-role">مستشار العملاء — ماربس</div>
+      </div>
+    </div>
+    <div class="marbs-badge">MARBS</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span class="step-text" id="stepText">الخطوة 1 من 6</span>
+      <span class="pct-text" id="pctText">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea"></div>
+  <div class="input-area" id="inputArea"></div>
+  <div class="dashboard hidden" id="dashboard"></div>
+</div>
+
+<script>
+const SERVICES = [
+  { id:'social', label:'إدارة سوشال ميديا', icon:'📱' },
+  { id:'ads', label:'حملات إعلانية', icon:'📢' },
+  { id:'content', label:'كتابة محتوى', icon:'✍️' },
+  { id:'design', label:'تصميم جرافيك', icon:'🎨' },
+  { id:'video', label:'إنتاج مرئي', icon:'🎬' },
+  { id:'photo', label:'تصوير فوتوغرافي', icon:'📸' },
+  { id:'branding', label:'هوية بصرية', icon:'💎' },
+];
+const BUDGETS = [
+  { id:'small', label:'أقل من 10,000 ريال' },
+  { id:'medium', label:'10,000 — 50,000 ريال' },
+  { id:'large', label:'50,000 — 150,000 ريال' },
+  { id:'enterprise', label:'أكثر من 150,000 ريال' },
+];
+const TIMELINES = [
+  { id:'urgent', label:'فوري — خلال أسبوع', icon:'⚡' },
+  { id:'soon', label:'خلال شهر', icon:'📅' },
+  { id:'planned', label:'خلال 3 شهور', icon:'🗓️' },
+  { id:'exploring', label:'أستكشف فقط', icon:'🔍' },
+];
+
+let step = 0;
+let clientData = { services: [] };
+const chatArea = document.getElementById('chatArea');
+const inputArea = document.getElementById('inputArea');
+
+function scroll() { setTimeout(() => chatArea.scrollTop = chatArea.scrollHeight, 60); }
+
+function updateProgress(s) {
+  const pct = Math.round((Math.min(s,6)/6)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('pctText').textContent = pct+'%';
+  document.getElementById('stepText').textContent = s>=6 ? 'اكتمل ✓' : `الخطوة ${s} من 6`;
+}
+
+function addFahad(text) {
+  const row = document.createElement('div');
+  row.className = 'msg-row fahad';
+  row.innerHTML = `<div class="mini-avatar">ف</div><div class="bubble fahad">${text}</div>`;
+  chatArea.appendChild(row);
+  scroll();
+}
+
+function addClient(text) {
+  const row = document.createElement('div');
+  row.className = 'msg-row client';
+  row.innerHTML = `<div class="bubble client">${text}</div>`;
+  chatArea.appendChild(row);
+  scroll();
+}
+
+function showTyping() {
+  const row = document.createElement('div');
+  row.className = 'msg-row fahad';
+  row.id = 'typing-row';
+  row.innerHTML = `
+    <div class="mini-avatar">ف</div>
+    <div class="bubble fahad">
+      <div class="typing-wrap">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <span class="label">فهد يكتب...</span>
+      </div>
+    </div>`;
+  chatArea.appendChild(row);
+  scroll();
+}
+function hideTyping() { const el=document.getElementById('typing-row'); if(el) el.remove(); }
+
+function fahadSay(text, delay) {
+  return new Promise(resolve => {
+    showTyping();
+    setTimeout(() => { hideTyping(); addFahad(text); resolve(); }, delay||900);
+  });
+}
+
+function clearInput() { inputArea.innerHTML = ''; }
+
+function showTextInput(ph, onSubmit) {
+  clearInput();
+  inputArea.innerHTML = `<div class="text-row"><input type="text" id="ti" placeholder="${ph}" autocomplete="off"><button class="send-btn" id="sb">إرسال</button></div>`;
+  const inp = document.getElementById('ti');
+  const btn = document.getElementById('sb');
+  inp.addEventListener('input', () => { btn.classList.toggle('active', !!inp.value.trim()); });
+  function go() { const v=inp.value.trim(); if(!v) return; addClient(v); clearInput(); onSubmit(v); }
+  btn.addEventListener('click', go);
+  inp.addEventListener('keydown', e => { if(e.key==='Enter') go(); });
+  setTimeout(() => inp.focus(), 100);
+}
+
+function showServicesInput() {
+  clearInput();
+  let h = '<div class="chips-wrap" id="cw">';
+  SERVICES.forEach(s => { h += `<button class="chip" data-id="${s.id}">${s.icon} ${s.label}</button>`; });
+  h += '</div><button class="confirm-btn hidden" id="cfm">تأكيد ←</button>';
+  inputArea.innerHTML = h;
+  const chips = document.querySelectorAll('.chip');
+  const cfm = document.getElementById('cfm');
+  chips.forEach(c => {
+    c.addEventListener('click', () => {
+      c.classList.toggle('selected');
+      const id=c.dataset.id, idx=clientData.services.indexOf(id);
+      if(idx>-1) clientData.services.splice(idx,1); else clientData.services.push(id);
+      if(clientData.services.length) { cfm.classList.remove('hidden'); cfm.textContent=`تأكيد (${clientData.services.length}) ←`; }
+      else cfm.classList.add('hidden');
+    });
+  });
+  cfm.addEventListener('click', () => {
+    const labels = clientData.services.map(id => SERVICES.find(s=>s.id===id).label).join('، ');
+    addClient(labels); clearInput(); goStep4();
+  });
+}
+
+function showBudgetInput() {
+  clearInput();
+  let h='<div class="options-col">';
+  BUDGETS.forEach(b => { h+=`<button class="option-btn" data-id="${b.id}">${b.label}</button>`; });
+  h+='</div>';
+  inputArea.innerHTML = h;
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clientData.budget = btn.dataset.id;
+      addClient(BUDGETS.find(b=>b.id===btn.dataset.id).label);
+      clearInput(); goStep45();
+    });
+  });
+}
+
+function showTimelineInput() {
+  clearInput();
+  let h='<div class="timeline-grid">';
+  TIMELINES.forEach(t => { h+=`<button class="timeline-btn" data-id="${t.id}">${t.icon} ${t.label}</button>`; });
+  h+='</div>';
+  inputArea.innerHTML = h;
+  document.querySelectorAll('.timeline-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clientData.timeline = btn.dataset.id;
+      addClient(TIMELINES.find(t=>t.id===btn.dataset.id).label);
+      clearInput(); goStep5();
+    });
+  });
+}
+
+function analyze() {
+  const d=clientData;
+  let score=65, priority='متوسطة', pkg='Growth', value='15,000', notes=[], rec='';
+  if(d.budget==='enterprise'||d.budget==='large') {
+    priority='عالية جداً'; score=92; pkg='Enterprise';
+    value = d.budget==='enterprise' ? '180,000+' : '85,000';
+    notes.push('عميل محتمل عالي القيمة — يُنصح بتواصل المدير العام مباشرة');
+  } else if(d.budget==='medium') {
+    priority='عالية'; score=78; pkg='Professional'; value='30,000';
+    notes.push('فرصة جيدة للتوسع — يمكن تقديم باقة متكاملة');
+  } else {
+    notes.push('عميل مبتدئ — فرصة لبناء علاقة طويلة المدى');
+    pkg='Starter'; value='8,000';
+  }
+  if(d.timeline==='urgent') { score+=8; notes.push('⚡ عميل مستعجل — أولوية في التواصل خلال ساعة'); }
+  if(d.services.length>=3) { score+=5; notes.push('مهتم بخدمات متعددة — فرصة لباقة شاملة بخصم'); }
+  if(d.industry) notes.push('القطاع: '+d.industry+' — يُنصح بمشاركة أعمال سابقة مشابهة');
+  score = Math.min(score,99);
+  rec = score>=85 ? 'تواصل فوري عبر اتصال مباشر + إرسال عرض مخصص'
+      : score>=70 ? 'إرسال بريف تعريفي + حجز اجتماع خلال 48 ساعة'
+      : 'إرسال بريد ترحيبي + كتالوج الخدمات';
+  const actions = [
+    '✅ تم إنشاء سجل العميل في CRM',
+    '✅ تم إرسال بريد ترحيبي تلقائي',
+    '✅ تم فتح مهمة متابعة لفريق المبيعات',
+    score>=85 ? '✅ تم إشعار المدير العام' : '✅ تم إضافته لقائمة المتابعة الأسبوعية',
+  ];
+  return { score, priority, pkg, value, notes, rec, actions };
+}
+
+function showDashboard(result) {
+  const db=document.getElementById('dashboard');
+  const sc = result.score>=80?'#2e7d32':result.score>=60?'#e67e00':'#3d7a1a';
+  const dl = Math.round((result.score/100)*213.6);
+  const svc = clientData.services.map(id=>SERVICES.find(s=>s.id===id).label).join('، ');
+  const bud = BUDGETS.find(b=>b.id===clientData.budget)?.label||'—';
+  const tl = TIMELINES.find(t=>t.id===clientData.timeline)?.label||'—';
+
+  db.innerHTML = `
+    <div class="dash-header">
+      <div>
+        <div class="dash-eyebrow">📊 تحليل فهد الذكي</div>
+        <div class="dash-title">ملخص العميل الجديد</div>
+      </div>
+      <button class="back-btn" id="backBtn">← المحادثة</button>
+    </div>
+    <div class="dash-section">
+      <div class="score-card">
+        <div class="score-circle">
+          <svg viewBox="0 0 88 88" width="88" height="88">
+            <circle cx="44" cy="44" r="34" fill="none" stroke="#e8e4df" stroke-width="6"/>
+            <circle cx="44" cy="44" r="34" fill="none" stroke="${sc}" stroke-width="6"
+              stroke-dasharray="${dl} 213.6" stroke-linecap="round"
+              style="transition:stroke-dasharray 1.5s cubic-bezier(0.16,1,0.3,1)"/>
+          </svg>
+          <div class="score-num">${result.score}</div>
+        </div>
+        <div class="score-meta">
+          <div class="label">نقاط الأولوية</div>
+          <div class="priority">${result.priority}</div>
+          <div class="pkg">باقة ${result.pkg} • ${result.value} ريال</div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-section an1">
+      <div class="info-card">
+        <div class="card-label green">📋 بيانات العميل</div>
+        <div class="info-row"><span class="k">الاسم / الشركة</span><span class="v">${clientData.name||'—'}</span></div>
+        <div class="info-row"><span class="k">القطاع</span><span class="v">${clientData.industry||'—'}</span></div>
+        <div class="info-row"><span class="k">الخدمات</span><span class="v">${svc||'—'}</span></div>
+        <div class="info-row"><span class="k">الميزانية</span><span class="v">${bud}</span></div>
+        <div class="info-row"><span class="k">الجدول الزمني</span><span class="v">${tl}</span></div>
+      </div>
+    </div>
+    <div class="dash-section an2">
+      <div class="info-card" style="border-color:rgba(61,122,26,0.2)">
+        <div class="card-label dark">🧠 ملاحظات فهد</div>
+        ${result.notes.map(n=>`<div class="note-item">${n}</div>`).join('')}
+      </div>
+    </div>
+    <div class="dash-section an3">
+      <div class="rec-card">
+        <div class="card-label green">📌 التوصية</div>
+        <div class="rec-text">${result.rec}</div>
+      </div>
+    </div>
+    <div class="dash-section an4">
+      <div class="info-card">
+        <div class="card-label success">⚡ إجراءات تمت تلقائياً</div>
+        ${result.actions.map(a=>`<div class="action-item">${a}</div>`).join('')}
+      </div>
+    </div>
+    <div class="watermark an5">
+      <div class="watermark-box">
+        هذا النظام يعمل بالكامل بالذكاء الاصطناعي + أتمتة n8n<br>
+        بدون أي تدخل بشري — من الاستقبال إلى التحليل إلى المتابعة<br><br>
+        <span class="hl">بُني بواسطة فهد — أخصائي الأتمتة والذكاء الاصطناعي</span>
+      </div>
+    </div>`;
+  db.classList.remove('hidden');
+  document.getElementById('backBtn').addEventListener('click', ()=>db.classList.add('hidden'));
+}
+
+// --- Flow ---
+async function start() {
+  await fahadSay('هلا والله! أنا فهد من فريق ماربس 👋\nيسعدني أساعدك اليوم وأتعرف على احتياجاتك عشان نقدم لك أفضل خدمة ممكنة.', 1000);
+  await fahadSay('بس قبل لا نبدأ، ممكن تعرّفني على نفسك؟\nاسمك واسم شركتك لو تكرمت', 800);
+  step=1; updateProgress(1);
+  showTextInput('مثال: سارة — شركة أفق للتقنية', goStep2);
+}
+
+async function goStep2(val) {
+  clientData.name = val;
+  const firstName = val.split(/[\s—-]/)[0].trim();
+  step=2; updateProgress(2);
+  await fahadSay(`نورت يا ${firstName}! تشرفنا 🙌\nطيب وش مجال شغلكم؟ عشان أقدر أفهم احتياجاتكم أكثر`, 900);
+  showTextInput('مثال: تقنية، عقارات، مطاعم، أزياء...', goStep3);
+}
+
+async function goStep3(val) {
+  clientData.industry = val;
+  step=3; updateProgress(3);
+  await fahadSay(`مجال ${val} — حلو! عندنا تجارب ممتازة فيه 💪\n\nالحين اختر الخدمات اللي تحتاجها، وإذا تبي أكثر من خدمة عادي اختر كم ما تبي`, 1000);
+  showServicesInput();
+}
+
+async function goStep4() {
+  step=4; updateProgress(4);
+  await fahadSay('اختيارات ممتازة 👌\nطيب عشان أقدر أجهز لك عرض مناسب، كم تقريباً ميزانيتكم للمشروع؟\nولا تقلق، الرقم تقريبي بس عشان أوجهك صح', 1000);
+  showBudgetInput();
+}
+
+async function goStep45() {
+  await fahadSay('تمام! وآخر سؤال — متى تبون تبدأون إن شاء الله؟', 700);
+  showTimelineInput();
+}
+
+async function goStep5() {
+  step=5; updateProgress(5);
+  await fahadSay('ممتاز يا بطل! 🔥\nقبل لا أجهز لك الملخص، فيه أي شي ثاني تبي تضيفه؟ أي تفاصيل عن المشروع أو أهداف معينة؟\n\nأو اكتب "لا" وأنا أكمل', 1000);
+  showTextInput('أي تفاصيل إضافية أو اكتب "لا"...', goFinalize);
+}
+
+async function goFinalize(val) {
+  clientData.details = val;
+  step=6; updateProgress(6);
+  clearInput();
+  await fahadSay('شكراً لك! الحين خلني أحلل بياناتك وأجهز لك ملخص كامل...\nلحظات بسيطة ⏳', 800);
+  setTimeout(async () => {
+    const r = analyze();
+    const firstName = (clientData.name||'').split(/[\s—-]/)[0].trim();
+    await fahadSay(`خلصت! ✅\n\nيا ${firstName}، بناءً على احتياجاتك:\n\n• أولويتك عندنا: ${r.priority}\n• الباقة المناسبة لك: ${r.pkg}\n• القيمة التقديرية: ${r.value} ريال\n\nوجهزت لك ملخص كامل — فريقنا بيتواصل معك في أقرب وقت إن شاء الله 🤝`, 1500);
+    setTimeout(() => showDashboard(r), 1400);
+  }, 2200);
+}
+
+start();
+</script>
+</body>
+</html>
